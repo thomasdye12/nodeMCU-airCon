@@ -166,7 +166,13 @@ class HubDuinoElectraACEthernet
 
     public function fallBack($update)
     {
-        $url = "http://40.0.1.5/apps/api/791/devices/" . $this->device["id"] . "/sendres/" . $update . "?access_token=" . $GLOBALS["HubitatApiKey"];
+        $hubitatUrl = $this->getHubitatApiBaseUrl();
+        if ($hubitatUrl === null || !isset($GLOBALS["HubitatApiKey"])) {
+            $this->sendLocalEvent("fallbackError", $update, "Hubitat API URL or token is not configured");
+            return;
+        }
+
+        $url = $hubitatUrl . "/devices/" . $this->device["id"] . "/sendres/" . rawurlencode($update) . "?access_token=" . rawurlencode($GLOBALS["HubitatApiKey"]);
         file_get_contents($url);
         echo "fallBack";
     }
@@ -177,7 +183,12 @@ class HubDuinoElectraACEthernet
             return $this->device["System"]["IP"];
         }
 
-        $url = "http://40.0.1.5/apps/api/791/devices/" . $this->device["id"] . "?access_token=" . $GLOBALS["HubitatApiKey"];
+        $hubitatUrl = $this->getHubitatApiBaseUrl();
+        if ($hubitatUrl === null || !isset($GLOBALS["HubitatApiKey"])) {
+            return null;
+        }
+
+        $url = $hubitatUrl . "/devices/" . $this->device["id"] . "?access_token=" . rawurlencode($GLOBALS["HubitatApiKey"]);
         $data = file_get_contents($url);
         $data = json_decode($data, true);
         $data = $data["attributes"] ?? [];
@@ -198,16 +209,24 @@ class HubDuinoElectraACEthernet
             return;
         }
 
+        $deployUrl = $this->getFirmwareDeployUrl();
+        $deployPass = $this->getFirmwareDeployPass();
+
+        if ($deployUrl === null || $deployPass === null) {
+            $this->sendLocalEvent("firmwareUpdateError", $IP, "Firmware deployment URL or password is not configured");
+            return;
+        }
+
         $postinfo = [
             "ip" => $IP,
-            "pass" => "thomas",
+            "pass" => $deployPass,
             "platform" => "esp8266",
             "board" => "nodemcuv2"
         ];
 
         $curl = curl_init();
         curl_setopt_array($curl, [
-            CURLOPT_URL => "http://10.0.1.3:9900/api/arduino/deploy",
+            CURLOPT_URL => $deployUrl,
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_ENCODING => "",
             CURLOPT_MAXREDIRS => 10,
@@ -296,6 +315,26 @@ class HubDuinoElectraACEthernet
     private function getAcDeviceName()
     {
         return $this->device["System"]["stAnythingName"] ?? "ac1";
+    }
+
+    private function getHubitatApiBaseUrl()
+    {
+        $url = $this->device["System"]["hubitatApiBaseUrl"] ?? ($GLOBALS["HubitatApiBaseUrl"] ?? null);
+        if ($url === null) {
+            return null;
+        }
+
+        return rtrim($url, "/");
+    }
+
+    private function getFirmwareDeployUrl()
+    {
+        return $this->device["System"]["firmwareDeployUrl"] ?? ($GLOBALS["FirmwareDeployUrl"] ?? null);
+    }
+
+    private function getFirmwareDeployPass()
+    {
+        return $this->device["System"]["firmwareDeployPass"] ?? ($GLOBALS["FirmwareDeployPass"] ?? null);
     }
 
     private function normaliseFan($fan)

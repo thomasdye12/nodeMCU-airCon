@@ -42,14 +42,14 @@
 //******************************************************************************************
 String str_ssid = "";                           //  <---You must edit this line!
 String str_password = "";                   //  <---You must edit this line!
-IPAddress ip(40, 0, 1, 44);       //Device IP Address       //  <---You must edit this line!
-IPAddress gateway(40, 0, 1, 1);    //Router gateway          //  <---You must edit this line!
-IPAddress subnet(255, 255, 252, 0);   //LAN subnet mask         //  <---You must edit this line!
-IPAddress dnsserver(40, 0, 1, 1);  //DNS server              //  <---You must edit this line!
+IPAddress ip(192, 168, 1, 44);       //Device IP Address       //  <---You must edit this line!
+IPAddress gateway(192, 168, 1, 1);    //Router gateway          //  <---You must edit this line!
+IPAddress subnet(255, 255, 255, 0);   //LAN subnet mask         //  <---You must edit this line!
+IPAddress dnsserver(192, 168, 1, 1);  //DNS server              //  <---You must edit this line!
 const unsigned int serverPort = 8090; // port to run the http server on
 
 // Smartthings / Hubitat Hub TCP/IP Address
-IPAddress hubIp(40, 0, 2, 152);    // smartthings/hubitat hub ip //  <---You must edit this line!
+IPAddress hubIp(192, 168, 1, 10);    // smartthings/hubitat hub ip //  <---You must edit this line!
 
 //SmartThings TCP/IP Address: UNCOMMENT line that corresponds to your hub, COMMENT the other
 //const unsigned int hubPort = 39500;   // smartthings hub port
